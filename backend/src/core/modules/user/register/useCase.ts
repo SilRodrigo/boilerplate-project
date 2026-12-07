@@ -4,8 +4,9 @@ import { IUseCase, withUseCaseResponse } from "../../../../types/UseCase";
 import { IUserRepository } from "../../../repositories";
 import { HttpError } from "../../../../helpers/httpError";
 import { DuplicateError } from "../../../../helpers/duplicateError";
+import { validateNewCredentials } from "../../../../helpers/credentials";
 import { signAccessToken } from "../../../../libs/jwt";
-import { PASSWORD_MIN_LENGTH, REGISTRATION_ENABLED } from "../../../config";
+import { REGISTRATION_ENABLED } from "../../../config";
 
 interface IRequest {
     email: string;
@@ -21,9 +22,6 @@ interface IFactoryParams {
     userRepository: IUserRepository;
 }
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PASSWORD_MAX_BYTES = 72;
-
 export interface IUserRegisterUseCase extends IUseCase<IRequest, IResponse> { }
 
 export default function userRegisterUseCaseFactory({
@@ -35,17 +33,7 @@ export default function userRegisterUseCaseFactory({
                 throw new HttpError("Registration is disabled.", 403);
             }
 
-            const normalizedEmail = email.trim().toLowerCase();
-
-            if (!EMAIL_PATTERN.test(normalizedEmail) || normalizedEmail.length > 255) {
-                throw new HttpError("Invalid email.", 400);
-            }
-            if (password.length < PASSWORD_MIN_LENGTH) {
-                throw new HttpError(`Password must have at least ${PASSWORD_MIN_LENGTH} characters.`, 400);
-            }
-            if (Buffer.byteLength(password) > PASSWORD_MAX_BYTES) {
-                throw new HttpError(`Password must have at most ${PASSWORD_MAX_BYTES} bytes.`, 400);
-            }
+            const normalizedEmail = validateNewCredentials(email, password);
 
             let user: IUser;
             try {
