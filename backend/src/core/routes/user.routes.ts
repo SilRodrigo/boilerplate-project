@@ -2,6 +2,7 @@ import { makeInvoker } from "awilix-express";
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
 import userAuthControllerFactory from "../modules/user/auth/controller";
+import userCreateControllerFactory from "../modules/user/create/controller";
 import userListControllerFactory from "../modules/user/list/controller";
 import userMeControllerFactory from "../modules/user/me/controller";
 import userRegisterControllerFactory from "../modules/user/register/controller";
@@ -11,6 +12,7 @@ import { AUTH_RATE_LIMIT_MAX, REGISTER_RATE_LIMIT_MAX } from "../config";
 const userRoutes = Router();
 
 const userAuthController = makeInvoker(userAuthControllerFactory);
+const userCreateController = makeInvoker(userCreateControllerFactory);
 const userListController = makeInvoker(userListControllerFactory);
 const userMeController = makeInvoker(userMeControllerFactory);
 const userRegisterController = makeInvoker(userRegisterControllerFactory);
@@ -34,6 +36,8 @@ const registerRateLimit = rateLimit({
 });
 
 userRoutes.get('/', authMiddleware, adminMiddleware, userListController('handle'));
+// An admin creates users even with public registration turned off
+userRoutes.post('/', authMiddleware, adminMiddleware, userCreateController('handle'));
 userRoutes.post('/auth', authRateLimit, userAuthController('handle'));
 userRoutes.post('/register', registerRateLimit, userRegisterController('handle'));
 userRoutes.get('/me', authMiddleware, userMeController('handle'));

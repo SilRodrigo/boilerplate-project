@@ -298,7 +298,8 @@ O módulo `example` (`example.prisma`, `modules/example`, `example.routes.ts` e 
 ## Cadastro de usuários
 
 - `POST /api/v1/user/register` vem **desligado**. Painéis de administração normalmente não querem cadastro aberto. Para ligar, use `REGISTRATION_ENABLED=true` no `backend/.env`.
-- O cadastro sempre cria `USER`. Admin só vem do seed (`npm run prisma:seed --workspace backend`).
+- O cadastro público sempre cria `USER`. O primeiro admin vem do seed (`npm run prisma:seed --workspace backend`).
+- **Admin cria usuários** na página Usuários (botão "Novo usuário") ou por `POST /api/v1/user` (só admin), mesmo com o cadastro público desligado. Pode criar `USER` ou `ADMIN`, define a senha inicial e não recebe token: continua logado como ele mesmo.
 - Toda tentativa conta no limite por IP (`REGISTER_RATE_LIMIT_MAX` por hora), com sucesso ou não, para frear criação de contas em massa.
-- A senha tem mínimo `PASSWORD_MIN_LENGTH` e máximo de 72 bytes, porque o bcrypt ignora o que passa disso.
+- A senha tem mínimo `PASSWORD_MIN_LENGTH` e máximo de 72 bytes, porque o bcrypt ignora o que passa disso. As duas rotas usam a mesma validação (`helpers/credentials.ts`).
 - E-mail repetido responde `409`.
