@@ -38,7 +38,8 @@ function AdminOnly({ children }: { children: React.ReactNode }) {
 function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
+      {/* basename: routes stay "/users", "/login"... even when the app is served under a sub-path (VITE_BASE) */}
+      <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/logout" element={<Logout />} />

@@ -8,6 +8,8 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd())
 
   return {
+    // Sub-path when the app is served under a prefix (e.g. VITE_BASE=/app/ behind a proxy). Default: root
+    base: env.VITE_BASE || "/",
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
