@@ -18,6 +18,9 @@ As variáveis ficam em `frontend/.env` (veja [.env.example](.env.example)). Toda
 | --- | --- | --- |
 | `VITE_API_URL` | `/api/v1` | URL base da API. Defina quando a API estiver em outro domínio. |
 | `VITE_API_PROXY_TARGET` | `http://localhost:4000` | Para onde o servidor de dev do Vite encaminha `/api`. |
+| `VITE_BASE` | `/` | Subpasta onde o app é servido (ex.: `/app/` atrás de um proxy). Rotas, arquivos e a API passam a usar esse prefixo. No Git Bash do Windows, rode o build com `MSYS_NO_PATHCONV=1`, senão o caminho vira `C:/Program Files/Git/app/`. |
+
+O nome do app (título da aba) fica em `src/config/app.ts`.
 
 Em desenvolvimento o Vite faz proxy de `/api` para o backend, então o front chama a API na mesma origem e não depende de CORS. Em produção, sirva o front e a API no mesmo domínio (ex.: nginx com `/api` apontando para o backend) ou defina `VITE_API_URL`.
 
