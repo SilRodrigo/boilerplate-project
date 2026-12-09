@@ -166,6 +166,7 @@ export const pages: AppPage[] = [
 ]
 ```
 
+- `group: 'Operação'` agrupa a página nessa seção do menu lateral e mostra a seção no caminho do topo. Sem `group`, ela fica no topo do menu.
 - `adminOnly: true` esconde a página do menu para quem não é admin e redireciona para a Home se alguém abrir a URL.
 - `hideFromMenu: true` registra a rota sem item no menu (ex.: página de detalhe).
 - Passo a passo de um módulo completo, do banco à tela: [docs/novo-modulo.md](../docs/novo-modulo.md).

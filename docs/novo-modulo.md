@@ -248,6 +248,7 @@ export const pages: AppPage[] = [
 
 | Campo | Efeito |
 | --- | --- |
+| `group: 'Operação'` | Mostra o item sob essa seção no menu lateral e no caminho do topo ("Operação › Tarefas"). Sem `group`, o item fica no topo do menu. |
 | `adminOnly: true` | Some do menu para quem não é admin. Quem abrir a URL volta para a Home. A API também precisa do `adminMiddleware`, porque o front sozinho não protege nada. |
 | `hideFromMenu: true` | Cria a rota sem item no menu (ex.: página de detalhe `/tasks/:id`). |
 

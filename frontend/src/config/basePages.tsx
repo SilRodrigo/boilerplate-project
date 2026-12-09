@@ -7,7 +7,7 @@ export const basePages: AppPage[] = [
   {
     path: '/',
     element: <HomePage />,
-    title: 'Home',
+    title: 'Início',
     description: 'Página inicial',
     icon: Home,
   },
@@ -17,13 +17,14 @@ export const basePages: AppPage[] = [
     title: 'Usuários',
     description: 'Veja os usuários cadastrados',
     icon: Users,
+    group: 'Administração',
     adminOnly: true,
   },
 ]
 
 export const logoutMenuItem: MenuItem = {
   path: '/logout',
-  title: 'Logout',
+  title: 'Sair',
   description: 'Deslogar da sua conta',
   icon: LogOut,
 }
