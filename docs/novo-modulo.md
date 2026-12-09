@@ -295,6 +295,10 @@ Mudanças nesses arquivos devem ser feitas no boilerplate e puxadas para o proje
 
 O módulo `example` (`example.prisma`, `modules/example`, `example.routes.ts` e o DTO, a entidade e o repositório dele) é só referência e pode ser apagado.
 
+## Webhooks com assinatura
+
+Serviços externos (Meta, Stripe, GitHub...) assinam o corpo do webhook, e a assinatura é calculada sobre os bytes exatos que chegaram. Montar o JSON de novo a partir do objeto não reproduz esses bytes. Por isso o `server.ts` guarda o corpo original em `request.rawBody`, um `Buffer`. No controller, use o tipo `RawBodyRequest` (`src/types/RawBody.ts`) e calcule a assinatura sobre `request.rawBody`.
+
 ## Cadastro de usuários
 
 - `POST /api/v1/user/register` vem **desligado**. Painéis de administração normalmente não querem cadastro aberto. Para ligar, use `REGISTRATION_ENABLED=true` no `backend/.env`.

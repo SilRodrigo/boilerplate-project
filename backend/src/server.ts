@@ -8,6 +8,7 @@ import { rateLimit } from 'express-rate-limit'
 import { routes } from './core/routes';
 import { scopePerRequest } from 'awilix-express';
 import container from './container';
+import { keepRawBody } from './types/RawBody';
 import {
   CORS_ORIGINS,
   IS_PRODUCTION,
@@ -32,8 +33,9 @@ server.use(rateLimit({
   message: { data: null, message: 'Too many requests, please try again later.' },
 }));
 server.use(morgan(IS_PRODUCTION ? 'combined' : 'dev'))
-server.use(express.json({ limit: '100kb' }))
-server.use(express.urlencoded({ extended: true, limit: '100kb' }));
+// keepRawBody: webhooks that sign the body need the exact bytes (see types/RawBody.ts)
+server.use(express.json({ limit: '100kb', verify: keepRawBody }))
+server.use(express.urlencoded({ extended: true, limit: '100kb', verify: keepRawBody }));
 server.use(scopePerRequest(container));
 server.use(routes)
 
