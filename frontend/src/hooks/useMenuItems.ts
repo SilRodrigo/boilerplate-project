@@ -3,7 +3,12 @@ import { pages } from "@/config/pages"
 import type { MenuItem } from "@/config/pageTypes"
 import { useAdminAccess } from "./useAdminAccess"
 
-export const allPages = [...basePages, ...pages]
+// Menu order: Home, then the project's pages, then the boilerplate's grouped pages (e.g. "Administração") last
+export const allPages = [
+  ...basePages.filter((page) => !page.group),
+  ...pages,
+  ...basePages.filter((page) => page.group),
+]
 
 export function useMenuItems(): MenuItem[] {
   const isAdmin = useAdminAccess()
