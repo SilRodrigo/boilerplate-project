@@ -13,9 +13,10 @@ export function ListHeader({ title, onCreate, newButtonLabel = "Novo", headerAct
   const isAdmin = useAdminAccess()
 
   return (
-    <div className="flex justify-between items-center">
+    // On small screens the actions drop below the title instead of going off screen
+    <div className="flex flex-wrap items-center justify-between gap-2">
       <h1 className="text-xl font-semibold">{title}</h1>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {headerActions}
         {onCreate && isAdmin && <Button className="cursor-pointer" onClick={onCreate}>{newButtonLabel}</Button>}
       </div>
