@@ -88,6 +88,8 @@ export function ListTable<T extends { id?: string | number }>({
             : []),
     ]
 
+    const visibleActions = allActions.filter((action) => action.showFor === "all" || isAdmin)
+
     return (
         <>
             {error && (
@@ -97,7 +99,36 @@ export function ListTable<T extends { id?: string | number }>({
                 </Alert>
             )}
 
-            <div className="border rounded-lg">
+            {/* Small screens: one card per item, every column as "label: value", actions as labelled buttons */}
+            <div className="space-y-2 md:hidden">
+                {isLoading ? (
+                    <p className="rounded-lg border p-4 text-center text-sm">Carregando...</p>
+                ) : items.length === 0 ? (
+                    <p className="rounded-lg border p-4 text-center text-sm">{emptyMessage}</p>
+                ) : (
+                    items.map((item) => (
+                        <div key={String(item[itemKey])} className="space-y-1.5 rounded-lg border p-3 text-sm">
+                            {columns.map((col) => (
+                                <div key={String(col.key)} className="flex gap-2">
+                                    <span className="w-28 shrink-0 text-muted-foreground">{col.label}</span>
+                                    <span className="min-w-0 break-words">{col.render ? col.render(item[col.key], item) : String(item[col.key] ?? "")}</span>
+                                </div>
+                            ))}
+                            {visibleActions.length > 0 && (
+                                <div className="flex flex-wrap justify-end gap-2 pt-1">
+                                    {visibleActions.map((action, idx) => (
+                                        <Button key={idx} variant={action.variant || "outline"} size="sm" className={action.className} onClick={() => action.onClick(item)}>
+                                            {action.icon} {action.label}
+                                        </Button>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    ))
+                )}
+            </div>
+
+            <div className="hidden border rounded-lg md:block">
                 <Table>
                     <TableHeader>
                         <TableRow>
