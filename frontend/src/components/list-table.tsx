@@ -28,6 +28,7 @@ export interface RowAction {
     variant?: "outline" | "destructive" | "default"
     className?: string
     onClick: (item: any) => void
+    /** Who sees the button. Default: everyone ("admin": only admins, like Editar and Excluir). */
     showFor?: "all" | "admin"
 }
 
@@ -58,7 +59,6 @@ export function ListTable<T extends { id?: string | number }>({
 }: ListTableProps<T>) {
     const isAdmin = useAdminAccess()
 
-    const totalColSpan = colSpan || columns.length + (rowActions.length > 0 || onEdit || onDelete ? 1 : 0)
 
     const allActions: RowAction[] = [
         ...rowActions,
@@ -88,7 +88,8 @@ export function ListTable<T extends { id?: string | number }>({
             : []),
     ]
 
-    const visibleActions = allActions.filter((action) => action.showFor === "all" || isAdmin)
+    const visibleActions = allActions.filter((action) => action.showFor !== "admin" || isAdmin)
+    const totalColSpan = colSpan || columns.length + (visibleActions.length > 0 ? 1 : 0)
 
     return (
         <>
@@ -115,7 +116,7 @@ export function ListTable<T extends { id?: string | number }>({
                                 </div>
                             ))}
                             {visibleActions.length > 0 && (
-                                <div className="flex flex-wrap justify-end gap-2 pt-1">
+                                <div className="grid auto-cols-fr grid-flow-col gap-2 pt-1">
                                     {visibleActions.map((action, idx) => (
                                         <Button key={idx} variant={action.variant || "outline"} size="sm" className={action.className} onClick={() => action.onClick(item)}>
                                             {action.icon} {action.label}
@@ -135,8 +136,7 @@ export function ListTable<T extends { id?: string | number }>({
                             {columns.map((col) => (
                                 <TableHead key={String(col.key)}>{col.label}</TableHead>
                             ))}
-                            {allActions.length > 0 && (isAdmin || allActions.find(action => action.showFor === "all"))
-                                && <TableHead className="text-right">Ações</TableHead>}
+                            {visibleActions.length > 0 && <TableHead className="text-right">Ações</TableHead>}
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -160,10 +160,9 @@ export function ListTable<T extends { id?: string | number }>({
                                             {col.render ? col.render(item[col.key], item) : String(item[col.key] ?? "")}
                                         </TableCell>
                                     ))}
-                                    {allActions.length > 0 && (isAdmin || allActions.find(action => action.showFor === "all")) && (
+                                    {visibleActions.length > 0 && (
                                         <TableCell className="text-right space-x-2 flex items-center justify-end">
-                                            {allActions.map((action, idx) => (
-                                                (action.showFor === "all" || isAdmin) && (
+                                            {visibleActions.map((action, idx) => (
                                                     <Button
                                                         key={idx}
                                                         variant={action.variant || "outline"}
@@ -174,7 +173,6 @@ export function ListTable<T extends { id?: string | number }>({
                                                     >
                                                         {action.icon}
                                                     </Button>
-                                                )
                                             ))}
                                         </TableCell>
                                     )}

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { ChevronRight, LayoutDashboard, LogOut, PanelLeft } from 'lucide-react'
+import { ArrowLeft, ChevronRight, LayoutDashboard, LogOut, PanelLeft, Menu } from 'lucide-react'
 import { Link, NavLink, matchPath, useLocation } from 'react-router-dom'
 import { APP_TITLE } from '@/config/app'
 import type { MenuItem } from '@/config/pageTypes'
@@ -72,8 +72,9 @@ export default function ContentWrapper({ children }: { children: ReactNode }) {
         <div className="min-h-screen bg-background md:flex">
             <aside
                 className={cn(
-                    'fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r bg-muted/40 backdrop-blur transition-[transform,width] duration-200 md:sticky md:top-0 md:h-screen md:translate-x-0 md:bg-muted/40',
-                    gavetaAberta ? 'translate-x-0 bg-background' : '-translate-x-full',
+                    'fixed inset-y-0 right-0 z-40 flex w-64 flex-col border-l bg-muted/40 md:right-auto md:left-0 md:border-r md:border-l-0 backdrop-blur transition-[transform,width] duration-200 md:sticky md:top-0 md:h-screen md:translate-x-0 md:bg-muted/40',
+                    // Phones: the drawer comes from the right, next to the menu button
+                    gavetaAberta ? 'translate-x-0 bg-background' : 'translate-x-full',
                     soIcones && 'md:w-14',
                 )}
             >
@@ -98,12 +99,12 @@ export default function ContentWrapper({ children }: { children: ReactNode }) {
                                     title={soIcones ? title : undefined}
                                     onClick={fecharGaveta}
                                     className={({ isActive }) => cn(
-                                        'flex items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors',
+                                        'flex items-center gap-3 rounded-md px-3 py-3 text-base transition-colors md:gap-2 md:px-2 md:py-1.5 md:text-sm',
                                         soIcones && 'md:justify-center',
                                         isActive ? 'bg-accent font-medium text-accent-foreground' : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
                                     )}
                                 >
-                                    <Icone className="size-4 shrink-0" />
+                                    <Icone className="size-5 shrink-0 md:size-4" />
                                     <span className={cn('truncate', soIcones && 'md:hidden')}>{title}</span>
                                 </NavLink>
                             ))}
@@ -119,7 +120,7 @@ export default function ContentWrapper({ children }: { children: ReactNode }) {
                         <p className="truncate text-sm font-medium">{user?.email?.split('@')[0]}</p>
                         <p className="truncate text-xs text-muted-foreground">{user?.email}</p>
                     </div>
-                    <Link to="/logout" className="rounded-md p-2 text-muted-foreground hover:bg-accent hover:text-accent-foreground" title="Sair" aria-label="Sair">
+                    <Link to="/logout" className="rounded-md p-3 text-muted-foreground hover:bg-accent hover:text-accent-foreground md:p-2" title="Sair" aria-label="Sair">
                         <LogOut className="size-4" />
                     </Link>
                 </div>
@@ -127,28 +128,52 @@ export default function ContentWrapper({ children }: { children: ReactNode }) {
 
             {gavetaAberta && <div className="fixed inset-0 z-30 bg-black/40 md:hidden" onClick={fecharGaveta} />}
 
+            {/* Phones: the menu also opens from the bottom corner, where the thumb reaches */}
+            {!gavetaAberta && (
+                <button
+                    type="button"
+                    onClick={alternarMenu}
+                    className="fixed right-5 bottom-5 z-30 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg md:hidden"
+                    aria-label="Abrir menu"
+                >
+                    <Menu className="size-6" />
+                </button>
+            )}
+
             <div className="flex min-w-0 flex-1 flex-col">
-                <header className="sticky top-0 z-20 flex h-12 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur">
+                <header className="sticky top-0 z-20 flex h-14 items-center md:h-12 gap-2 border-b bg-background/95 px-4 backdrop-blur">
                     <button
                         type="button"
                         onClick={alternarMenu}
-                        className="-ml-1 rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                        className="hidden -ml-1 rounded-md p-1.5 text-muted-foreground md:inline-flex hover:bg-accent hover:text-accent-foreground"
                         aria-label={recolhido ? 'Expandir menu' : 'Recolher menu'}
                     >
                         <PanelLeft className="size-4" />
                     </button>
-                    <span className="h-4 w-px bg-border" />
-                    <nav className="flex min-w-0 items-center gap-1.5 text-sm" aria-label="Você está em">
+                    <span className="hidden h-4 w-px bg-border md:block" />
+                    {/* Detail pages: back to the list, a big target on phones */}
+                    {atual?.parent && (
+                        <Link
+                            to={atual.parent}
+                            className="-ml-2 flex size-11 shrink-0 items-center justify-center rounded-md hover:bg-accent md:-ml-1 md:size-8 md:text-muted-foreground"
+                            aria-label="Voltar"
+                            title="Voltar"
+                        >
+                            <ArrowLeft className="size-5 md:size-4" />
+                        </Link>
+                    )}
+                    {/* The page's title: on phones it is the only one (lists don't repeat it below) */}
+                    <nav className="flex min-w-0 items-center gap-1.5 text-lg md:text-sm" aria-label="Você está em">
                         {atual?.group && (
                             <>
-                                <span className="hidden text-muted-foreground sm:inline">{atual.group}</span>
-                                <ChevronRight className="hidden size-3.5 text-muted-foreground sm:inline" />
+                                <span className="hidden text-muted-foreground md:inline">{atual.group}</span>
+                                <ChevronRight className="hidden size-3.5 text-muted-foreground md:inline" />
                             </>
                         )}
-                        <span className="truncate font-medium">{atual?.title}</span>
+                        <span className="truncate font-semibold md:font-medium">{atual?.title}</span>
                     </nav>
                 </header>
-                <main className="flex-1 p-4 md:p-6">
+                <main className="flex-1 p-4 pb-24 md:p-6">
                     <div className="mx-auto flex max-w-6xl flex-col gap-4">{children}</div>
                 </main>
             </div>

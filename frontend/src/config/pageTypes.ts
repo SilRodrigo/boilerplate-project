@@ -11,6 +11,8 @@ export interface AppPage {
   group?: string
   adminOnly?: boolean
   hideFromMenu?: boolean
+  /** Detail pages: where the back button in the top bar goes (e.g. '/clientes' for '/clientes/:id'). */
+  parent?: string
 }
 
 export type MenuItem = Pick<AppPage, 'path' | 'title' | 'description' | 'icon' | 'group'>
